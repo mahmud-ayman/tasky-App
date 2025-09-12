@@ -1,5 +1,9 @@
+import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:taskyy/firebase/firebase_Tasks.dart';
+import 'package:taskyy/models/task_model.dart';
+import 'package:taskyy/wedgits/ShowDialogPriorityWidget.dart';
 
 class ShowModalWidget extends StatefulWidget {
   const ShowModalWidget({super.key});
@@ -8,12 +12,12 @@ class ShowModalWidget extends StatefulWidget {
   State<ShowModalWidget> createState() => _ShowModalWidgetState();
 }
 
-
 class _ShowModalWidgetState extends State<ShowModalWidget> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descController = TextEditingController();
-
-  String _priority = "Low";
+  final TextEditingController _priorityController = TextEditingController();
+  DateTime _selectedDate = DateTime.now();
+  var selectedPriority = 1;
   DateTime _selectedDateTime = DateTime.now();
 
   Future<void> _pickDateTime() async {
@@ -53,7 +57,11 @@ class _ShowModalWidgetState extends State<ShowModalWidget> {
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color.fromARGB(255, 3, 39, 244), Color.fromARGB(255, 124, 125, 134), Color(0xff5f33e1)],
+            colors: [
+              Color.fromARGB(255, 211, 213, 224),
+              Color.fromARGB(255, 124, 125, 134),
+              Color.fromARGB(255, 138, 103, 243),
+            ],
           ),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -71,15 +79,14 @@ class _ShowModalWidgetState extends State<ShowModalWidget> {
             Container(
               child: TextField(
                 maxLines: 1,
-                controller: _descController,
+
+                controller: _titleController,
                 decoration: InputDecoration(
                   labelText: "Task title",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      10,
-                    ), 
+                    borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(color: Colors.grey),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
@@ -92,7 +99,6 @@ class _ShowModalWidgetState extends State<ShowModalWidget> {
 
             const SizedBox(height: 12),
 
-           
             TextField(
               controller: _descController,
               decoration: InputDecoration(
@@ -173,41 +179,53 @@ class _ShowModalWidgetState extends State<ShowModalWidget> {
 
                   SizedBox(width: 10),
                   Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xff5f33e1),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
+                    child: GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => ShowDialogPriorityWidget(
+                            callback: (index) {
+                              print("Selected priority: $index");
+                            },
                           ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Image.asset(
-                            "assets/images/flag.png",
-                            color: Colors.white,
-                            width: 24,
-                            height: 24,
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            "Priority",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xff5f33e1),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              "assets/images/flag.png",
+                              color: Colors.white,
+                              width: 24,
+                              height: 24,
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              "Priority",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -216,28 +234,25 @@ class _ShowModalWidgetState extends State<ShowModalWidget> {
             ),
             const SizedBox(height: 20),
 
-           
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 final title = _titleController.text.trim();
-                final desc = _descController.text.trim();
+                final description = _descController.text.trim();
 
-                if (title.isEmpty) return;
+                if (title.isEmpty || description.isEmpty) return;
 
-                print(
-                  "Task Added: $title | Desc: $desc | Priority: $_priority | Time: $_selectedDateTime",
+                final task = TaskModel(
+                  title: title,
+                  description: description,
+                  date: _selectedDateTime,
+                  priority: selectedPriority,
                 );
 
-                Navigator.pop(context); 
+                await FirebaseTasks.addTask(
+                  task,
+                ); // دي بتضيف التاسك فعليًا للفيربيز
+                Navigator.pop(context);
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF24252c),
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
               child: const Text("Save Task"),
             ),
           ],

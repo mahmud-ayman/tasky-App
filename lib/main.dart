@@ -4,6 +4,7 @@ import 'package:taskyy/Screens/Login_screen.dart';
 import 'package:taskyy/Screens/home_screen.dart';
 import 'package:taskyy/Screens/onboarding_screen.dart';
 import 'package:taskyy/Screens/splash_screen.dart';
+import 'package:taskyy/Screens/tasks_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,9 +22,10 @@ class Taskyy extends StatelessWidget {
         HomeScreen.routename: (context) => HomeScreen(),
         OnboardingScreen.routename: (context) => OnboardingScreen(),
         LoginScreen.routename: (context) => LoginScreen(),
+        TasksScreen.routename: (context) => TasksScreen(),
       },
       debugShowCheckedModeBanner: false,
-      home: OnboardingScreen(),
+      home: TasksScreen(),
     );
   }
 }
