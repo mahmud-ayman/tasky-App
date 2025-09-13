@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:taskyy/models/task_model.dart';
+import 'package:taskyy/wedgits/radio_buttom_widget.dart';
+import 'package:taskyy/firebase/firebase_Tasks.dart';
 
 class taskItemWidget extends StatelessWidget {
-  const taskItemWidget({
-    super.key,
-    required this.title,
-    required this.dateTime,
-    required this.priority,
-    required this.isDone,
-  });
-  final String title;
-  final DateTime dateTime;
-  final int priority;
-  final bool isDone;
+  const taskItemWidget({super.key, required this.task});
+  final TaskModel task;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -22,23 +18,43 @@ class taskItemWidget extends StatelessWidget {
         border: Border.all(color: Color(0xff6e6a7c), width: 2),
       ),
       child: Row(
+        spacing: 10,
         children: [
-          Radio(value: false, groupValue: false, onChanged: (value) {}),
-
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 5,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xff404147),
+          TaskCheckButton(
+            initialValue: task.isDone,
+            onChanged: (value) {
+              FirebaseTasks.updateTask(
+                TaskModel(
+                  id: task.id,
+                  title: task.title,
+                  date: task.date,
+                  priority: task.priority,
+                  isDone: value,
+                  description: task.description,
                 ),
-              ),
-              Text("$dateTime", style: TextStyle(fontSize: 16)),
-            ],
+              );
+            },
+          ),
+
+          GestureDetector(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 5,
+              children: [
+                Text(
+                  task.title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xff404147),
+                  ),
+                ),
+                Text(
+                  DateFormat('EEEE, MMM d, yyyy').format(task.date),
+                  style: TextStyle(fontSize: 16),
+                ),
+              ],
+            ),
           ),
           Spacer(flex: 1),
           Container(
@@ -51,7 +67,7 @@ class taskItemWidget extends StatelessWidget {
               children: [
                 Image.asset("assets/images/flag.png"),
                 Text(
-                  priority.toString(),
+                  task.priority.toString(),
                   style: TextStyle(color: Color(0xff404147), fontSize: 16),
                 ),
               ],

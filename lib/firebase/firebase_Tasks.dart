@@ -4,7 +4,6 @@ import 'package:taskyy/models/task_model.dart';
 import 'package:taskyy/models/user_model.dart';
 
 abstract class FirebaseTasks {
-  // Collection خاصة باليوزرز
   static CollectionReference<UserModel> getUsersCollection() {
     return FirebaseFirestore.instance
         .collection('users')
@@ -14,7 +13,6 @@ abstract class FirebaseTasks {
         );
   }
 
-  // Sub-collection خاصة بالـ Tasks لكل يوزر
   static CollectionReference<TaskModel> getTasksCollection() {
     final uid = FirebaseAuth.instance.currentUser!.uid;
 
@@ -33,7 +31,7 @@ abstract class FirebaseTasks {
   }
 
   static Future<void> updateTask(TaskModel task) async {
-    await getTasksCollection().doc(task.id).set(task);
+    await getTasksCollection().doc(task.id).update(task.toJson());
   }
 
   static Future<void> deleteTask(String taskId) async {
@@ -41,7 +39,9 @@ abstract class FirebaseTasks {
   }
 
   static Future<List<TaskModel>> getAllTasks() async {
-    var data = await getTasksCollection().get();
+    var data = await getTasksCollection()
+        .orderBy('priority', descending: false)
+        .get();
     return data.docs.map((e) => e.data()).toList();
   }
 }

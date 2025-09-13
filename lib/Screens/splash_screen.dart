@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:taskyy/Screens/Login_screen.dart';
 import 'package:taskyy/Screens/home_screen.dart';
+import 'package:taskyy/Screens/onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
+  static const String routename = "splash";
+
   const SplashScreen({super.key});
 
   @override
@@ -31,9 +34,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _navigatorfun() {
     Future.delayed(const Duration(seconds: 2), () {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (context) => HomeScreen()));
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => OnboardingScreen()),
+      );
     });
   }
 }

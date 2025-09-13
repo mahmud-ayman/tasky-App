@@ -75,24 +75,21 @@ class _ShowModalWidgetState extends State<ShowModalWidget> {
             ),
             const SizedBox(height: 20),
 
-            // Task Title
-            Container(
-              child: TextField(
-                maxLines: 1,
+            TextField(
+              maxLines: 1,
 
-                controller: _titleController,
-                decoration: InputDecoration(
-                  labelText: "Task title",
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Colors.grey),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
+              controller: _titleController,
+              decoration: InputDecoration(
+                labelText: "Task title",
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Colors.grey),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
               ),
             ),
@@ -185,7 +182,8 @@ class _ShowModalWidgetState extends State<ShowModalWidget> {
                           context: context,
                           builder: (context) => ShowDialogPriorityWidget(
                             callback: (index) {
-                              print("Selected priority: $index");
+                              selectedPriority = index;
+                              setState(() {});
                             },
                           ),
                         );
@@ -248,9 +246,7 @@ class _ShowModalWidgetState extends State<ShowModalWidget> {
                   priority: selectedPriority,
                 );
 
-                await FirebaseTasks.addTask(
-                  task,
-                ); // دي بتضيف التاسك فعليًا للفيربيز
+                await FirebaseTasks.addTask(task);
                 Navigator.pop(context);
               },
               child: const Text("Save Task"),
