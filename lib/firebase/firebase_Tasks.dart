@@ -9,8 +9,7 @@ abstract class FirebaseTasks {
     return FirebaseFirestore.instance
         .collection('users')
         .withConverter<UserModel>(
-          fromFirestore: (snapshot, _) =>
-              UserModel.fromJson(snapshot.data()!),
+          fromFirestore: (snapshot, _) => UserModel.fromJson(snapshot.data()!),
           toFirestore: (user, _) => user.toJson(),
         );
   }
@@ -29,23 +28,20 @@ abstract class FirebaseTasks {
         );
   }
 
-  // إضافة تاسك
-  static Future<void> addTask(TaskModel task) {
-    return getTasksCollection().add(task);
+  static Future<void> addTask(TaskModel task) async {
+    await getTasksCollection().add(task);
   }
 
-  // تحديث تاسك
-  static Future<void> updateTask(TaskModel task) {
-    return getTasksCollection().doc(task.id).set(task);
+  static Future<void> updateTask(TaskModel task) async {
+    await getTasksCollection().doc(task.id).set(task);
   }
 
-  // حذف تاسك
-  static Future<void> deleteTask(String taskId) {
-    return getTasksCollection().doc(taskId).delete();
+  static Future<void> deleteTask(String taskId) async {
+    await getTasksCollection().doc(taskId).delete();
   }
 
-  // جلب كل التاسكات كـ Stream
-  static Stream<QuerySnapshot<TaskModel>> getAllTasks() {
-    return getTasksCollection().snapshots();
+  static Future<List<TaskModel>> getAllTasks() async {
+    var data = await getTasksCollection().get();
+    return data.docs.map((e) => e.data()).toList();
   }
 }

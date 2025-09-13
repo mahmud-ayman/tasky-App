@@ -25,7 +25,7 @@ class Taskyy extends StatelessWidget {
         TasksScreen.routename: (context) => TasksScreen(),
       },
       debugShowCheckedModeBanner: false,
-      home: TasksScreen(),
+      initialRoute: HomeScreen.routename,
     );
   }
 }

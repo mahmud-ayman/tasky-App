@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 class TaskModel {
-  String? id; // ده بيمثل الـ documentId من Firestore
+  String? id; 
   String title;
   String description;
   DateTime date;
@@ -17,18 +17,17 @@ class TaskModel {
     this.isDone = false,
   });
 
-  // تحويل TaskModel ➡️ Map (JSON object)
+  
   Map<String, dynamic> toJson() {
     return {
       'title': title,
       'description': description,
-      'date': date.toIso8601String(), // نخزن التاريخ كـ String ISO
+      'date': date.toIso8601String(), 
       'priority': priority,
       'isDone': isDone,
     };
   }
 
-  // تحويل Map ➡️ TaskModel
   factory TaskModel.fromJson(Map<String, dynamic> map, String docId) {
     return TaskModel(
       id: docId,
@@ -40,10 +39,8 @@ class TaskModel {
     );
   }
 
-  // اختياري: تحويل TaskModel ➡️ JSON String
   String toJsonString() => json.encode(toJson());
 
-  // اختياري: إنشاء TaskModel من JSON String
   factory TaskModel.fromJsonString(String source, String docId) =>
       TaskModel.fromJson(json.decode(source), docId);
 }
